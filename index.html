@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TypeMasterPro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: #0F172A;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .typing-card {
+      max-width: 1400px;
+      width: 100%;
+      background: rgba(15, 30, 55, 0.9);
+      border-radius: 2.5rem;
+      box-shadow: 0 30px 50px -15px #0a1a2e, 0 0 0 1px #2563EB33;
+      padding: 2rem 2.2rem;
+      border: 1px solid #2563EB40;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 0.8rem;
+    }
+
+    .logo h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #60A5FA, #2563EB);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo span { font-size: 0.85rem; color: #94a3b8; display: block; }
+
+    .difficulty-panel, .timer-options, .mode-switch {
+      display: flex;
+      gap: 0.4rem;
+      background: #1E293B;
+      padding: 0.4rem;
+      border-radius: 3rem;
+      border: 1px solid #2563EB;
+    }
+    .difficulty-btn, .timer-opt, .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 500;
+      color: #b0c4de;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .difficulty-btn.active, .timer-opt.active-opt, .mode-btn.active-mode {
+      background: #2563EB;
+      color: white;
+      box-shadow: 0 4px 12px #2563EB;
+    }
+
+    /* feature bar */
+    .feature-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0 1.5rem;
+      background: #1E293B80;
+      padding: 0.8rem 1.5rem;
+      border-radius: 3rem;
+      align-items: center;
+    }
+    .feature-tag {
+      background: #0F172A;
+      color: #94a3b8;
+      padding: 0.3rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid #2563EB;
+      cursor: pointer;
+    }
+    .feature-tag.active-feature { background: #2563EB; color: white; }
+    .combo-badge { background: #f59e0b; color: #0F172A; font-weight: bold; }
+
+    /* fonts for modes */
+    .code-font, .code-font * {
+      font-family: 'Fira Code', 'Courier New', monospace !important;
+    }
+    .quote-font, .quote-font * {
+      font-family: 'Georgia', 'Times New Roman', serif !important;
+      font-style: italic;
+    }
+
+    /* passage */
+    .passage-container {
+      background: #0F172A;
+      border-radius: 2rem;
+      padding: 2rem;
+      border: 1px solid #2563EB;
+    }
+    #paragraph-display {
+      font-size: 1.8rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .focus-mode .neutral-char:not(.current-word-char) { filter: blur(3px); opacity: 0.5; }
+    .current-word-char { background: #2563EB30; border-radius: 2px; }
+
+    .correct-char { background: #10b981; color: white; border-radius: 4px; padding: 0 2px; animation: glowGreen 0.2s; }
+    .incorrect-char { background: #ef4444; color: white; border-radius: 4px; padding: 0 2px; animation: shake 0.1s; }
+    @keyframes glowGreen { 0% { box-shadow: 0 0 0px #10b981; } 100% { box-shadow: 0 0 10px #10b981; } }
+    @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(3px); } 50% { transform: translateX(-3px); } 100% { transform: translateX(0); } }
+
+    #user-input {
+      width: 100%;
+      padding: 1.2rem 2rem;
+      font-size: 1.6rem;
+      background: #0F172A;
+      border: 2px solid #2563EB;
+      border-radius: 3rem;
+      color: #f1f5f9;
+      margin: 1.2rem 0;
+      outline: none;
+    }
+    #user-input:focus { border-color: #60A5FA; box-shadow: 0 0 15px #2563EB; }
+
+    /* stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1rem;
+      background: #1E293B;
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+    .stat-card {
+      background: #0F172A;
+      border-radius: 1.5rem;
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid #2563EB;
+    }
+    .stat-label { color: #94a3b8; font-size: 0.9rem; }
+    .stat-value { font-size: 2rem; font-weight: 700; color: #60A5FA; }
+    .speed-meter { height: 8px; background: #1E293B; border-radius: 10px; margin-top: 5px; }
+    .meter-fill { height: 100%; border-radius: 10px; transition: 0.2s; }
+
+    /* keyboard viz */
+    .keyboard-viz {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: center;
+      margin: 1.5rem 0;
+      background: #1E293B;
+      padding: 1rem;
+      border-radius: 2rem;
+    }
+    .key {
+      background: #0F172A;
+      color: #cbd5e1;
+      border: 1px solid #2563EB;
+      border-radius: 10px;
+      padding: 0.5rem 1rem;
+      font-family: monospace;
+      transition: 0.1s;
+    }
+    .key.correct-key { background: #2563EB; color: white; transform: scale(1.1); }
+    .key.incorrect-key { background: #ef4444; color: white; transform: scale(1.1); }
+
+    /* graph */
+    .graph-container {
+      background: #0F172A;
+      border-radius: 1.5rem;
+      padding: 1rem;
+      margin: 1rem 0;
+      border: 1px solid #2563EB;
+      height: 100px;
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .graph-bar {
+      flex: 1;
+      background: #2563EB;
+      height: calc(100% * var(--h));
+      min-height: 4px;
+      border-radius: 5px 5px 0 0;
+    }
+
+    /* heatmap & results */
+    .heatmap-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      background: #1E293B;
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      color: white;
+    }
+    .results-panel {
+      background: #1E293B;
+      border-radius: 2rem;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .action-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn {
+      background: #1E293B;
+      border: 1px solid #2563EB;
+      padding: 0.8rem 2rem;
+      border-radius: 3rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: #2563EB; color: white; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 15px #2563EB; }
+
+    .footer { text-align: center; color: #5f7ea0; margin-top: 2rem; border-top: 1px dashed #2563EB; padding-top: 1rem; }
+  </style>
+</head>
+<body>
+<div class="typing-card" id="appContainer">
+  <!-- header -->
+  <div class="header">
+    <div class="logo"><h1>⌨TypeMasterPro</h1><span>Master Your Typing Speed</span></div>
+    <div class="difficulty-panel" id="difficultyGroup">
+      <button class="difficulty-btn active" data-diff="simple">Simple</button>
+      <button class="difficulty-btn" data-diff="medium">Medium</button>
+      <button class="difficulty-btn" data-diff="hard">Hard</button>
+    </div>
+    <div class="timer-options" id="timerGroup">
+      <button class="timer-opt active-opt" data-time="30">30s</button>
+      <button class="timer-opt" data-time="60">60s</button>
+      <button class="timer-opt" data-time="120">120s</button>
+    </div>
+    <div class="mode-switch" id="modeSwitch">
+      <button class="mode-btn active-mode" data-mode="normal">Normal</button>
+      <button class="mode-btn" data-mode="code">Code</button>
+      <button class="mode-btn" data-mode="quotes">Quotes</button>   <!-- NEW QUOTES MODE -->
+    </div>
+  </div>
+
+  <!-- unique features bar -->
+  <div class="feature-bar">
+    <span class="feature-tag" id="focusModeToggle">🔍 Focus mode</span>
+    <span class="feature-tag" id="ghostModeToggle">👻 Ghost (best: <span id="ghostWpm">0</span>)</span>
+    <span class="feature-tag" id="soundToggle">🔊 Sound</span>
+    <span class="feature-tag combo-badge" id="comboDisplay">⚡ Combo x1</span>
+    <span class="feature-tag">🏆 High WPM: <span id="highWpmDisplay">0</span></span>
+  </div>
+
+  <!-- main typing area -->
+  <div class="passage-container" id="passageContainer">
+    <div id="paragraph-display">Select mode & press Start</div>
+  </div>
+  <input type="text" id="user-input" placeholder="type here ..." disabled autocomplete="off">
+
+  <!-- stats -->
+  <div class="stats-grid">
+    <div class="stat-card"><span class="stat-label">WPM</span><div class="stat-value" id="wpmLive">0</div><div class="speed-meter"><div class="meter-fill" id="wpmMeter" style="width:0%; background:#ef4444;"></div></div></div>
+    <div class="stat-card"><span class="stat-label">Accuracy</span><div class="stat-value" id="accLive">100</div></div>
+    <div class="stat-card"><span class="stat-label">Errors</span><div class="stat-value" id="errorsLive">0</div></div>
+    <div class="stat-card"><span class="stat-label">Timer</span><div class="stat-value" id="timerDisplay">0</div></div>
+    <div class="stat-card"><span class="stat-label">Chars</span><div class="stat-value" id="charsTyped">0</div></div>
+  </div>
+
+  <!-- keyboard visualizer -->
+  <div class="keyboard-viz" id="keyboardViz"></div>
+
+  <!-- live graph -->
+  <div class="graph-container" id="wpmGraph"></div>
+
+  <!-- heatmap & results -->
+  <div class="heatmap-row" id="heatmapArea">mistake heatmap: <span id="heatmapText">(type to see)</span></div>
+  <div class="results-panel" id="resultsPanel" style="display: none;"></div>
+
+  <!-- action buttons -->
+  <div class="action-buttons">
+    <button class="btn btn-primary" id="startTestBtn">▶ Start</button>
+    <button class="btn" id="restartBtn">⟲ Restart</button>
+    <button class="btn" id="changeDiffBtn">🎲 Random diff</button>
+  </div>
+  <div class="footer"><b>TypeMasterPro by Vishwa Joshi</b></div>
+</div>
+
+<script>
+  (function() {
+    // ----- TEXT POOLS (NORMAL, CODE, QUOTES) -----
+    const texts = {
+      normal: {
+        simple: ["The sun is warm and bright.", "Cats love to nap.", "Typing fast is fun.", "Blue ocean waves."],
+        medium: ["In the middle of the night, the moon cast silver light.", "Learning to type takes practice, but the journey is rewarding.", "Technology connects people across oceans."],
+        hard: ["The extraordinary complexity of human language presents fascinating challenges for computational linguistics.", "As the digital era accelerates, encryption algorithms must evolve to counteract sophisticated threats."]
+      },
+      code: {
+        simple: ["function greet() { return 'hello'; }", "let x = 10; console.log(x);"],
+        medium: ["const factorial = (n) => { if (n<=1) return 1; return n*factorial(n-1); }", "async function fetchData(url) { const res = await fetch(url); return res.json(); }"],
+        hard: ["class Observable { constructor() { this.subscribers = []; } subscribe(fn) { this.subscribers.push(fn); } }", "const memoize = (fn) => { const cache = {}; return (...args) => cache[args] || (cache[args] = fn(...args)); }"]
+      },
+      quotes: {
+        simple: [
+          "“Be the change you wish to see.” – Gandhi",
+          "“Stay hungry, stay foolish.” – Jobs",
+          "“Think different.” – Apple",
+          "“Just do it.” – Nike"
+        ],
+        medium: [
+          "“The only way to do great work is to love what you do.” – Steve Jobs",
+          "“Life is what happens when you're busy making other plans.” – John Lennon",
+          "“It does not matter how slowly you go as long as you do not stop.” – Confucius"
+        ],
+        hard: [
+          "“Success is not final, failure is not fatal: it is the courage to continue that counts.” – Winston Churchill",
+          "“The future belongs to those who believe in the beauty of their dreams.” – Eleanor Roosevelt",
+          "“In the end, it's not the years in your life that count. It's the life in your years.” – Abraham Lincoln"
+        ]
+      }
+    };
+
+    // ----- STATE -----
+    let currentDifficulty = 'simple';
+    let currentTimeOption = 30;
+    let mode = 'normal'; // normal / code / quotes
+    let currentParagraph = texts.normal.simple[0];
+    let typedChars = '';
+    let timerInterval = null;
+    let timeLeft = 30;
+    let testActive = false;
+    let testFinished = false;
+    let startTime = null;
+    let errorCount = 0;
+    // unique features
+    let focusMode = false;
+    let ghostMode = false;
+    let soundEnabled = false;
+    let combo = 1;
+    let correctWordsCount = 0;
+    const mistakeMap = {};
+    const wpmHistory = [];
+    let bestWpm = localStorage.getItem('typemaster_best_wpm') || 0;
+    let bestGhostWpm = bestWpm;
+
+    // DOM
+    const container = document.getElementById('appContainer');
+    const paragraphDiv = document.getElementById('paragraph-display');
+    const userInput = document.getElementById('user-input');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const wpmLive = document.getElementById('wpmLive');
+    const accLive = document.getElementById('accLive');
+    const errorsLive = document.getElementById('errorsLive');
+    const charsTypedSpan = document.getElementById('charsTyped');
+    const wpmMeter = document.getElementById('wpmMeter');
+    const resultsPanel = document.getElementById('resultsPanel');
+    const heatmapText = document.getElementById('heatmapText');
+    const keyboardViz = document.getElementById('keyboardViz');
+    const graphContainer = document.getElementById('wpmGraph');
+    const ghostWpmSpan = document.getElementById('ghostWpm');
+    const highWpmDisplay = document.getElementById('highWpmDisplay');
+    const comboDisplay = document.getElementById('comboDisplay');
+    const focusToggle = document.getElementById('focusModeToggle');
+    const ghostToggle = document.getElementById('ghostModeToggle');
+    const soundToggle = document.getElementById('soundToggle');
+    const startBtn = document.getElementById('startTestBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const changeDiffBtn = document.getElementById('changeDiffBtn');
+    const diffBtns = document.querySelectorAll('.difficulty-btn');
+    const timerOpts = document.querySelectorAll('.timer-opt');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+
+    // keyboard init
+    const keys = 'qwertyuiopasdfghjklzxcvbnm'.split('');
+    function renderKeyboard() {
+      let html = '';
+      keys.forEach(k => html += `<div class="key" data-key="${k}">${k}</div>`);
+      keyboardViz.innerHTML = html;
+    }
+    renderKeyboard();
+
+    function getRandomPara(level, m) {
+      const pool = texts[m]?.[level] || texts.normal.simple;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function applyModeClass() {
+      container.classList.remove('code-font', 'quote-font');
+      if (mode === 'code') container.classList.add('code-font');
+      if (mode === 'quotes') container.classList.add('quote-font');
+    }
+
+    function renderParagraph() {
+      if (ghostMode) { paragraphDiv.innerText = currentParagraph; return; }
+      const para = currentParagraph;
+      const input = typedChars;
+      let html = '';
+      for (let i = 0; i < para.length; i++) {
+        let charClass = 'neutral-char';
+        if (i < input.length) {
+          charClass = (input[i] === para[i]) ? 'correct-char' : 'incorrect-char';
+        }
+        const char = para[i] === ' ' ? '&nbsp;' : para[i];
+        html += `<span class="${charClass}" data-index="${i}">${char}</span>`;
+      }
+      if (input.length > para.length) {
+        html += '<span class="incorrect-char">' + input.slice(para.length).split('').map(c => c===' '?'&nbsp;':c).join('</span><span class="incorrect-char">') + '</span>';
+      }
+      paragraphDiv.innerHTML = html;
+      if (focusMode) {
+        const caretPos = input.length;
+        let wordStart = 0;
+        for (let i = caretPos; i>=0; i--) { if (i===0 || currentParagraph[i-1]===' ') { wordStart=i; break; } }
+        let wordEnd = currentParagraph.indexOf(' ', wordStart);
+        if (wordEnd===-1) wordEnd = currentParagraph.length;
+        for (let i=wordStart; i<wordEnd; i++) {
+          const span = paragraphDiv.querySelector(`[data-index="${i}"]`);
+          if (span) span.classList.add('current-word-char');
+        }
+      }
+    }
+
+    function recordMistake(letter) {
+      if (!letter || !letter.match(/[a-zA-Z]/)) return;
+      const l = letter.toLowerCase();
+      mistakeMap[l] = (mistakeMap[l] || 0) + 1;
+      let text = 'mistakes: ';
+      for (let [ch, cnt] of Object.entries(mistakeMap)) {
+        text += `${ch}:${cnt} `;
+      }
+      heatmapText.innerText = text;
+    }
+
+    function refreshStats() {
+      if (!testActive && !testFinished) return;
+      const para = currentParagraph;
+      const input = typedChars;
+      let correct = 0, incorrect = 0;
+      for (let i = 0; i < Math.min(para.length, input.length); i++) {
+        if (input[i] === para[i]) correct++; else { incorrect++; if (i>0) recordMistake(input[i]); }
+      }
+      if (input.length > para.length) incorrect += (input.length - para.length);
+      errorCount = incorrect;
+      const totalTyped = input.length;
+      const accuracy = totalTyped ? Math.round((correct/totalTyped)*100) : 100;
+      accLive.innerText = accuracy;
+      errorsLive.innerText = errorCount;
+      charsTypedSpan.innerText = totalTyped;
+
+      const typedWords = input.split(' ').length;
+      if (typedWords > correctWordsCount) { correctWordsCount = typedWords; combo = Math.min(5, 1 + Math.floor(correctWordsCount/5)); }
+      comboDisplay.innerText = `⚡ Combo x${combo}`;
+
+      if (testActive && startTime) {
+        const elapsedMin = (Date.now() - startTime) / 60000;
+        const words = correct / 5;
+        const rawWpm = elapsedMin>0 ? Math.round(words/elapsedMin) : 0;
+        wpmLive.innerText = rawWpm;
+        wpmHistory.push(rawWpm);
+        if (wpmHistory.length>20) wpmHistory.shift();
+        updateGraph();
+
+        let color = '#ef4444';
+        if (rawWpm > 60) color = '#10b981';
+        else if (rawWpm > 30) color = '#f59e0b';
+        wpmMeter.style.background = color;
+        wpmMeter.style.width = Math.min(100, rawWpm) + '%';
+      }
+    }
+
+    function updateGraph() {
+      let bars = '';
+      const max = Math.max(...wpmHistory, 10);
+      wpmHistory.slice(-10).forEach(val => {
+        let h = (val / max) * 100;
+        bars += `<div class="graph-bar" style="--h: ${h}%;"></div>`;
+      });
+      graphContainer.innerHTML = bars;
+    }
+
+    function stopTest(completed = false) {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      testActive = false;
+      testFinished = true;
+      userInput.disabled = true;
+      refreshStats();
+
+      const finalWpm = parseInt(wpmLive.innerText);
+      if (finalWpm > bestWpm) { bestWpm = finalWpm; localStorage.setItem('typemaster_best_wpm', bestWpm); }
+      highWpmDisplay.innerText = bestWpm;
+      ghostWpmSpan.innerText = bestWpm;
+      showResults();
+    }
+
+    function showResults() {
+      const para = currentParagraph;
+      const input = typedChars;
+      let correct = 0, incorrect = 0;
+      for (let i = 0; i < Math.min(para.length, input.length); i++) { if (input[i] === para[i]) correct++; else incorrect++; }
+      if (input.length > para.length) incorrect += (input.length - para.length);
+      const total = input.length;
+      const acc = total ? Math.round((correct/total)*100) : 0;
+      const spent = currentTimeOption - timeLeft;
+      const minutes = spent/60;
+      const wpmFinal = minutes>0 ? Math.round((correct/5)/minutes) : 0;
+
+      let msg = 'Keep Practicing 💪';
+      if (wpmFinal > 70) msg = 'Speed Demon 🔥';
+      else if (wpmFinal > 50) msg = 'Accuracy King 👑';
+      else if (acc > 98) msg = 'Precision Master 🎯';
+
+      resultsPanel.style.display = 'grid';
+      resultsPanel.innerHTML = `
+        <div class="stat-card">WPM <div class="stat-value">${wpmFinal}</div></div>
+        <div class="stat-card">Accuracy <div class="stat-value">${acc}%</div></div>
+        <div class="stat-card">Correct <div class="stat-value">${correct}</div></div>
+        <div class="stat-card">Incorrect <div class="stat-value">${incorrect}</div></div>
+        <div class="stat-card">${msg}</div>
+      `;
+    }
+
+    function resetTest() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      testActive = false; testFinished = false;
+      typedChars = ''; errorCount = 0; correctWordsCount = 0; combo = 1; comboDisplay.innerText = '⚡ Combo x1';
+      timeLeft = currentTimeOption; timerDisplay.innerText = timeLeft;
+      wpmLive.innerText = '0'; accLive.innerText = '100'; errorsLive.innerText = '0';
+      charsTypedSpan.innerText = '0'; wpmMeter.style.width = '0%';
+      resultsPanel.style.display = 'none';
+      currentParagraph = getRandomPara(currentDifficulty, mode);
+      renderParagraph();
+      userInput.value = ''; userInput.disabled = true;
+      for (let k in mistakeMap) delete mistakeMap[k];
+      heatmapText.innerText = 'mistake heatmap: (type to see)';
+      wpmHistory.length = 0;
+      graphContainer.innerHTML = '';
+    }
+
+    function startTest() {
+      if (testActive) return;
+      if (testFinished) resetTest();
+      typedChars = ''; userInput.value = '';
+      timeLeft = currentTimeOption; timerDisplay.innerText = timeLeft;
+      startTime = Date.now();
+      testActive = true; testFinished = false; userInput.disabled = false; userInput.focus();
+      renderParagraph(); resultsPanel.style.display = 'none';
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!testActive) return;
+        timeLeft--;
+        timerDisplay.innerText = timeLeft;
+        if (timeLeft <= 0) { timeLeft = 0; stopTest(); }
+        refreshStats();
+      }, 1000);
+    }
+
+    function onInput(e) {
+      if (!testActive) return;
+      typedChars = userInput.value;
+      if (typedChars === currentParagraph) { stopTest(true); }
+      const lastChar = typedChars.slice(-1);
+      const keyDiv = Array.from(document.querySelectorAll('.key')).find(k => k.dataset.key === lastChar.toLowerCase());
+      if (keyDiv) {
+        const correct = (typedChars[typedChars.length-1] === currentParagraph[typedChars.length-1]);
+        keyDiv.classList.add(correct ? 'correct-key' : 'incorrect-key');
+        setTimeout(() => keyDiv.classList.remove('correct-key','incorrect-key'), 200);
+      }
+      if (soundEnabled) {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        osc.connect(audioCtx.destination);
+        osc.frequency.value = (typedChars[typedChars.length-1] === currentParagraph[typedChars.length-1]) ? 800 : 300;
+        osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+      }
+      renderParagraph();
+      refreshStats();
+    }
+
+    // toggle features
+    focusToggle.addEventListener('click', () => { focusMode = !focusMode; container.classList.toggle('focus-mode', focusMode); renderParagraph(); });
+    ghostToggle.addEventListener('click', () => { ghostMode = !ghostMode; renderParagraph(); });
+    soundToggle.addEventListener('click', () => { soundEnabled = !soundEnabled; alert('sound '+(soundEnabled?'on':'off')); });
+    startBtn.addEventListener('click', startTest);
+    restartBtn.addEventListener('click', resetTest);
+    changeDiffBtn.addEventListener('click', () => {
+      const diffs = ['simple','medium','hard'];
+      let next = diffs[(diffs.indexOf(currentDifficulty)+1)%3];
+      currentDifficulty = next;
+      diffBtns.forEach(b => b.classList.remove('active'));
+      document.querySelector(`[data-diff="${next}"]`).classList.add('active');
+      if (!testActive) { currentParagraph = getRandomPara(currentDifficulty, mode); renderParagraph(); }
+    });
+
+    diffBtns.forEach(b => b.addEventListener('click', (e) => {
+      diffBtns.forEach(bn => bn.classList.remove('active')); b.classList.add('active');
+      currentDifficulty = b.dataset.diff;
+      if (!testActive) { currentParagraph = getRandomPara(currentDifficulty, mode); renderParagraph(); }
+    }));
+
+    timerOpts.forEach(opt => opt.addEventListener('click', () => {
+      timerOpts.forEach(o => o.classList.remove('active-opt')); opt.classList.add('active-opt');
+      currentTimeOption = parseInt(opt.dataset.time);
+      if (!testActive) { timeLeft = currentTimeOption; timerDisplay.innerText = timeLeft; }
+    }));
+
+    modeBtns.forEach(btn => btn.addEventListener('click', () => {
+      modeBtns.forEach(b => b.classList.remove('active-mode')); btn.classList.add('active-mode');
+      mode = btn.dataset.mode;
+      applyModeClass();
+      if (!testActive) { currentParagraph = getRandomPara(currentDifficulty, mode); renderParagraph(); }
+    }));
+
+    userInput.addEventListener('input', onInput);
+    // initial
+    resetTest();
+    highWpmDisplay.innerText = bestWpm;
+    ghostWpmSpan.innerText = bestWpm;
+  })();
+</script>
+</body>
+</html>
